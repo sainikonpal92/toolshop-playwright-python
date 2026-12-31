@@ -54,11 +54,14 @@ class CheckoutPage:
     def fill_billing_address(self, address: dict):
         self.country.select_option(address["country"])
         self.postal_code.fill(address["postal_code"])
-        self.house_number.fill(address["house_number"])
-        # The site looks up street, city and state from the postcode by itself
-        expect(self.street).not_to_have_value("")
-        expect(self.city).not_to_have_value("")
-        expect(self.state).not_to_have_value("")
+        # Typing the house number makes the site look up street, city and state.
+        # Wait for that lookup: the order is rejected if they don't match.
+        with self.page.expect_response("**/postcode-lookup*") as lookup_info:
+            self.house_number.fill(address["house_number"])
+        found = lookup_info.value.json()
+        expect(self.street).to_have_value(found["street"])
+        expect(self.city).to_have_value(found["city"])
+        expect(self.state).to_have_value(found["state"])
         self.proceed_address_btn.click()
 
     def pay_with(self, method: str):
