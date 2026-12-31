@@ -1,6 +1,7 @@
 from playwright.sync_api import APIRequestContext
+from settings import API_URL
 
-BASE_API = "https://api.practicesoftwaretesting.com"
+BASE_API = API_URL
 
 
 def register_user(request: APIRequestContext, email: str, password: str):
