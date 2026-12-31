@@ -1,0 +1,40 @@
+{
+  "invalid_login_cases": [
+    {
+      "id": "empty_email",
+      "email": "",
+      "password": "SomePass123",
+      "error_field": "email-error",
+      "message": "Email is required"
+    },
+    {
+      "id": "empty_password",
+      "email": "user@example.com",
+      "password": "",
+      "error_field": "password-error",
+      "message": "Password is required"
+    },
+    {
+      "id": "bad_email_format",
+      "email": "not-an-email",
+      "password": "SomePass123",
+      "error_field": "email-error",
+      "message": "Email format is invalid"
+    }
+  ],
+  "search": {
+    "term": "Hammer",
+    "category": "Hammer",
+    "no_results_term": "xyznotatool"
+  },
+  "checkout": {
+    "first_product": "Slip Joint Pliers",
+    "second_product": "Hammer",
+    "address": {
+      "country": "US",
+      "postal_code": "73301",
+      "house_number": "123"
+    },
+    "payment_method": "cash-on-delivery"
+  }
+}
