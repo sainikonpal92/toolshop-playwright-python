@@ -4,21 +4,73 @@ on: [push, pull_request]
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    env:
+      SPRINT: sprint5
+      DISABLE_LOGGING: "true"
     steps:
-      - uses: actions/checkout@v4
+      - name: Get this project
+        uses: actions/checkout@v4
+
+      - name: Get the Toolshop application
+        uses: actions/checkout@v4
+        with:
+          repository: testsmith-io/practice-software-testing
+          path: toolshop-app
+
+      - name: Start the application
+        working-directory: toolshop-app
+        run: docker compose -f docker-compose.yml up -d --force-recreate
+
+      - name: Wait for containers
+        run: sleep 30s
+
+      - name: Install application dependencies
+        working-directory: toolshop-app
+        run: docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
+
+      - name: Wait for the database
+        working-directory: toolshop-app
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent 2>/dev/null; then
+              echo "Database is ready"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Create and fill the database
+        working-directory: toolshop-app
+        run: docker compose exec -T laravel-api php artisan migrate:refresh --seed
+
+      - name: Wait for the website
+        working-directory: toolshop-app
+        run: |
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null -w "%{http_code}" http://localhost:4200 | grep -q "200"; then
+              echo "Website is ready"
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs angular-ui
+          exit 1
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install test dependencies
         run: |
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
       - name: Run Playwright tests in parallel
-        run: pytest -n auto
+        env:
+          BASE_URL: http://localhost:4200
+          API_URL: http://localhost:8091
+        run: pytest -n 2
 
       - name: Upload Allure Results
         if: always()
