@@ -29,6 +29,10 @@ jobs:
         working-directory: toolshop-app
         run: docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
 
+      - name: Allow the application to write its cache and logs
+        working-directory: toolshop-app
+        run: docker compose exec -T -u root laravel-api sh -c "chmod -R 777 storage bootstrap/cache"
+
       - name: Wait for the database
         working-directory: toolshop-app
         run: |
@@ -43,6 +47,20 @@ jobs:
       - name: Create and fill the database
         working-directory: toolshop-app
         run: docker compose exec -T laravel-api php artisan migrate:refresh --seed
+
+      - name: Check the API
+        working-directory: toolshop-app
+        run: |
+          for path in products brands categories/tree; do
+            code=$(curl -s -o /tmp/out.txt -w "%{http_code}" "http://localhost:8091/$path")
+            echo "$path -> $code"
+            if [ "$code" != "200" ]; then
+              head -c 3000 /tmp/out.txt
+              echo
+              docker compose exec -T laravel-api sh -c "tail -n 60 storage/logs/laravel.log" || true
+              exit 1
+            fi
+          done
 
       - name: Wait for the website
         working-directory: toolshop-app
