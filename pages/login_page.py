@@ -1,7 +1,7 @@
 import re
 
 from playwright.sync_api import Page, expect
-
+from settings import BASE_URL
 
 class LoginPage:
     def __init__(self, page: Page):
@@ -13,7 +13,7 @@ class LoginPage:
         self.account_title = page.locator("[data-test='page-title']")
 
     def open(self):
-        self.page.goto("https://practicesoftwaretesting.com/auth/login")
+        self.page.goto(f"{BASE_URL}/auth/login")
 
     def login(self, email: str, password: str):
         self.email_input.fill(email)

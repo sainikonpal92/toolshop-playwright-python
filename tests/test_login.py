@@ -1,11 +1,8 @@
 import json
 from pathlib import Path
-from settings import BASE_URL
+
 import pytest
 
-def open(self):
-        self.page.goto(f"{BASE_URL}/auth/login")
-        
 from pages.login_page import LoginPage
 
 DATA = json.loads(

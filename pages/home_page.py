@@ -1,10 +1,8 @@
 from playwright.sync_api import Page, expect
 from settings import BASE_URL
 
-URL = f"{BASE_URL}/"
-
 class HomePage:
-    URL = "https://practicesoftwaretesting.com/"
+    URL = f"{BASE_URL}/"
 
     def __init__(self, page: Page):
         self.page = page
